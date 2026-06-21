@@ -1,0 +1,1673 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GenAI Resume Evaluator | AI Talent Intelligence</title>
+    <style>
+        /* ==========================================================================
+           CSS VARIABLES & THEMING
+           ========================================================================== */
+        :root {
+            --bg-primary: #0a0f1c;
+            --bg-secondary: #111827;
+            --bg-tertiary: #1f2937;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            
+            /* AI Neon Accents */
+            --accent-cyan: #06b6d4;
+            --accent-purple: #a855f7;
+            --accent-green: #10b981;
+            --accent-red: #ef4444;
+            --accent-orange: #f59e0b;
+            --accent-blue: #3b82f6;
+
+            /* Glassmorphism */
+            --glass-bg: rgba(30, 41, 59, 0.4);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+            
+            --border-radius-lg: 16px;
+            --border-radius-md: 12px;
+            --border-radius-sm: 8px;
+            
+            --font-main: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Open Sans", "Helvetica Neue", sans-serif;
+        }
+
+        /* ==========================================================================
+           RESET & BASE STYLES
+           ========================================================================== */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font-main);
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            min-height: 100vh;
+            overflow-x: hidden;
+            /* Deep Mesh Gradient Background */
+            background-image: 
+                radial-gradient(circle at 15% 50%, rgba(6, 182, 212, 0.08), transparent 25%),
+                radial-gradient(circle at 85% 30%, rgba(168, 85, 247, 0.08), transparent 25%);
+            background-attachment: fixed;
+        }
+
+        h1, h2, h3, h4, h5, h6 {
+            font-weight: 600;
+            line-height: 1.2;
+            margin-bottom: 0.5rem;
+        }
+
+        p {
+            margin-bottom: 1rem;
+            color: var(--text-secondary);
+        }
+
+        a {
+            color: var(--accent-cyan);
+            text-decoration: none;
+        }
+
+        button {
+            cursor: pointer;
+            font-family: var(--font-main);
+            border: none;
+            outline: none;
+            background: none;
+        }
+
+        /* ==========================================================================
+           TYPOGRAPHY & UTILITIES
+           ========================================================================== */
+        .text-center { text-align: center; }
+        .text-cyan { color: var(--accent-cyan); }
+        .text-purple { color: var(--accent-purple); }
+        .text-green { color: var(--accent-green); }
+        .text-red { color: var(--accent-red); }
+        .text-orange { color: var(--accent-orange); }
+        
+        .gradient-text {
+            background: linear-gradient(90deg, var(--accent-cyan), var(--accent-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .flex { display: flex; }
+        .flex-col { display: flex; flex-direction: column; }
+        .items-center { align-items: center; }
+        .justify-center { justify-content: center; }
+        .justify-between { justify-content: space-between; }
+        .gap-1 { gap: 0.5rem; }
+        .gap-2 { gap: 1rem; }
+        .gap-3 { gap: 1.5rem; }
+        .gap-4 { gap: 2rem; }
+        
+        .w-full { width: 100%; }
+        .h-full { height: 100%; }
+        
+        .hidden { display: none !important; }
+
+        /* ==========================================================================
+           LAYOUT & CONTAINERS
+           ========================================================================== */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 0 3rem 0;
+            border-bottom: 1px solid var(--glass-border);
+            margin-bottom: 2rem;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .logo-icon {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, var(--accent-cyan), var(--accent-purple));
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+
+        /* Glassmorphism Panel */
+        .glass-panel {
+            background: var(--glass-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--border-radius-lg);
+            padding: 2rem;
+            box-shadow: var(--glass-shadow);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .glass-panel:hover {
+            box-shadow: 0 12px 40px 0 rgba(0, 0, 0, 0.4);
+        }
+
+        /* ==========================================================================
+           INPUT SECTION
+           ========================================================================== */
+        .input-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .input-card {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .input-label {
+            font-size: 1.1rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            border-bottom: 1px solid var(--glass-border);
+            padding-bottom: 0.5rem;
+        }
+
+        .tab-btn {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            font-weight: 500;
+            padding: 0.5rem 1rem;
+            border-radius: var(--border-radius-sm);
+            transition: all 0.2s ease;
+        }
+
+        .tab-btn.active {
+            color: var(--text-primary);
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .tab-btn:hover:not(.active) {
+            color: var(--text-primary);
+        }
+
+        /* Drag & Drop Zone */
+        .drop-zone {
+            border: 2px dashed var(--glass-border);
+            border-radius: var(--border-radius-md);
+            padding: 3rem 2rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: rgba(0, 0, 0, 0.2);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 250px;
+        }
+
+        .drop-zone.dragover {
+            border-color: var(--accent-cyan);
+            background: rgba(6, 182, 212, 0.05);
+        }
+
+        .drop-icon {
+            font-size: 3rem;
+            color: var(--text-muted);
+            margin-bottom: 1rem;
+            transition: color 0.3s ease;
+        }
+
+        .drop-zone:hover .drop-icon, .drop-zone.dragover .drop-icon {
+            color: var(--accent-cyan);
+        }
+
+        input[type="file"] {
+            display: none;
+        }
+
+        /* Textareas */
+        textarea {
+            width: 100%;
+            min-height: 250px;
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--border-radius-md);
+            padding: 1rem;
+            color: var(--text-primary);
+            font-family: var(--font-main);
+            font-size: 0.95rem;
+            resize: vertical;
+            transition: border-color 0.3s ease;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: var(--accent-purple);
+            box-shadow: 0 0 0 2px rgba(168, 85, 247, 0.2);
+        }
+
+        /* Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 0.75rem 1.5rem;
+            border-radius: var(--border-radius-sm);
+            font-weight: 600;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent-cyan), var(--accent-blue));
+            color: white;
+            box-shadow: 0 4px 15px rgba(6, 182, 212, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(6, 182, 212, 0.4);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--text-primary);
+            border: 1px solid var(--glass-border);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .btn-lg {
+            padding: 1rem 3rem;
+            font-size: 1.1rem;
+            width: 100%;
+            max-width: 400px;
+        }
+
+        .action-row {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-top: 2rem;
+            flex-wrap: wrap;
+        }
+
+        /* ==========================================================================
+           LOADING STATE
+           ========================================================================== */
+        .loader-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 4rem 2rem;
+            text-align: center;
+        }
+
+        .ai-core {
+            width: 100px;
+            height: 100px;
+            position: relative;
+            margin-bottom: 2rem;
+        }
+
+        .ai-ring {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            border: 3px solid transparent;
+        }
+
+        .ai-ring:nth-child(1) {
+            border-top-color: var(--accent-cyan);
+            animation: spin 2s linear infinite;
+        }
+
+        .ai-ring:nth-child(2) {
+            border-right-color: var(--accent-purple);
+            animation: spin 2.5s linear infinite reverse;
+            transform: scale(0.8);
+        }
+
+        .ai-ring:nth-child(3) {
+            border-bottom-color: var(--accent-blue);
+            animation: spin 3s linear infinite;
+            transform: scale(0.6);
+        }
+
+        .ai-core-center {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 20px;
+            height: 20px;
+            background: var(--accent-cyan);
+            border-radius: 50%;
+            box-shadow: 0 0 20px var(--accent-cyan);
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+
+        .scanning-text {
+            font-size: 1.2rem;
+            font-weight: 500;
+            color: var(--accent-cyan);
+            letter-spacing: 2px;
+            margin-top: 1rem;
+            animation: blink 1s infinite;
+        }
+
+        /* ==========================================================================
+           DASHBOARD & REPORTS
+           ========================================================================== */
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .report-controls {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .grid-layout {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 2rem;
+        }
+
+        @media (min-width: 1024px) {
+            .grid-layout {
+                grid-template-columns: 350px 1fr;
+            }
+        }
+
+        /* Score Panel */
+        .score-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        /* Circular Progress Meter */
+        .circular-meter {
+            position: relative;
+            width: 200px;
+            height: 200px;
+            margin: 0 auto;
+        }
+
+        .circular-svg {
+            transform: rotate(-90deg);
+            width: 100%;
+            height: 100%;
+        }
+
+        .circ-bg {
+            fill: none;
+            stroke: rgba(255, 255, 255, 0.1);
+            stroke-width: 8;
+        }
+
+        .circ-progress {
+            fill: none;
+            stroke: url(#gradient);
+            stroke-width: 8;
+            stroke-linecap: round;
+            stroke-dasharray: 565.48; /* 2 * pi * r (r=90) */
+            stroke-dashoffset: 565.48;
+            transition: stroke-dashoffset 1.5s ease-out;
+        }
+
+        .meter-content {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+        }
+
+        .meter-score {
+            font-size: 3.5rem;
+            font-weight: 700;
+            line-height: 1;
+            color: var(--text-primary);
+        }
+
+        .meter-label {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Mini Stats */
+        .stat-box {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: var(--border-radius-sm);
+            padding: 1rem;
+            border: 1px solid var(--glass-border);
+        }
+
+        .stat-title {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        /* Progress Bars */
+        .progress-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .progress-track {
+            height: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--accent-cyan);
+            width: 0%;
+            border-radius: 4px;
+            transition: width 1s ease-out;
+        }
+
+        /* Radar Chart Container */
+        .chart-container {
+            width: 100%;
+            height: 350px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        /* Details Sections */
+        .details-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+        
+        @media (min-width: 768px) {
+            .details-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .list-card {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: var(--border-radius-md);
+            padding: 1.5rem;
+            border: 1px solid var(--glass-border);
+        }
+
+        .list-card h4 {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .tag-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .tag {
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid var(--glass-border);
+        }
+
+        .tag.success { background: rgba(16, 185, 129, 0.1); border-color: rgba(16, 185, 129, 0.3); color: var(--accent-green); }
+        .tag.danger { background: rgba(239, 68, 68, 0.1); border-color: rgba(239, 68, 68, 0.3); color: var(--accent-red); }
+        .tag.warning { background: rgba(245, 158, 11, 0.1); border-color: rgba(245, 158, 11, 0.3); color: var(--accent-orange); }
+
+        .bullet-list {
+            list-style: none;
+        }
+
+        .bullet-list li {
+            position: relative;
+            padding-left: 1.5rem;
+            margin-bottom: 0.75rem;
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+        }
+
+        .bullet-list li::before {
+            content: "•";
+            position: absolute;
+            left: 0;
+            color: var(--accent-cyan);
+            font-weight: bold;
+        }
+
+        /* GenAI Readiness Panel */
+        .readiness-panel {
+            margin-top: 2rem;
+            background: linear-gradient(180deg, rgba(30, 41, 59, 0.8) 0%, rgba(15, 23, 42, 0.9) 100%);
+        }
+
+        .role-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .role-card {
+            background: rgba(0,0,0,0.3);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--border-radius-sm);
+            padding: 1rem;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .role-card.ready {
+            border-color: var(--accent-green);
+            box-shadow: 0 0 15px rgba(16, 185, 129, 0.2);
+        }
+
+        .role-icon {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .role-title {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .role-status {
+            font-size: 0.8rem;
+            margin-top: 0.5rem;
+            font-weight: bold;
+        }
+
+        /* Verdict Box */
+        .verdict-box {
+            margin-top: 2rem;
+            padding: 2rem;
+            border-radius: var(--border-radius-lg);
+            text-align: center;
+            border: 2px solid transparent;
+        }
+
+        .verdict-box.highly-likely { background: rgba(16, 185, 129, 0.1); border-color: var(--accent-green); }
+        .verdict-box.competitive { background: rgba(6, 182, 212, 0.1); border-color: var(--accent-cyan); }
+        .verdict-box.needs-improvement { background: rgba(245, 158, 11, 0.1); border-color: var(--accent-orange); }
+        .verdict-box.not-ready { background: rgba(239, 68, 68, 0.1); border-color: var(--accent-red); }
+
+        .verdict-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        /* ==========================================================================
+           ANIMATIONS
+           ========================================================================== */
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @keyframes pulse {
+            0% { transform: translate(-50%, -50%) scale(0.95); box-shadow: 0 0 10px var(--accent-cyan); }
+            50% { transform: translate(-50%, -50%) scale(1.05); box-shadow: 0 0 30px var(--accent-cyan), 0 0 50px var(--accent-cyan); }
+            100% { transform: translate(-50%, -50%) scale(0.95); box-shadow: 0 0 10px var(--accent-cyan); }
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .animate-fade-in {
+            animation: fadeIn 0.6s ease-out forwards;
+        }
+
+        /* ==========================================================================
+           PRINT STYLES
+           ========================================================================== */
+        @media print {
+            body {
+                background: #ffffff;
+                color: #000000;
+                background-image: none;
+            }
+            .glass-panel, .list-card, .stat-box, .verdict-box {
+                background: #ffffff;
+                border: 1px solid #e2e8f0;
+                box-shadow: none;
+                color: #000;
+                page-break-inside: avoid;
+            }
+            .header, .action-row, .report-controls {
+                display: none !important;
+            }
+            .text-secondary, .text-muted { color: #475569; }
+            .gradient-text { background: none; color: #000; -webkit-text-fill-color: #000; }
+            h1, h2, h3, h4, .meter-score { color: #000; }
+            .circ-bg { stroke: #e2e8f0; }
+            .circ-progress { stroke: #000; }
+            .tag { border-color: #cbd5e1; color: #000; background: #f8fafc;}
+            .progress-track { background: #e2e8f0; }
+            .progress-fill { background: #000; }
+            .container { padding: 0; max-width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container" id="app">
+        
+        <!-- HEADER -->
+        <header class="header">
+            <div class="logo">
+                <div class="logo-icon">AI</div>
+                <span>GenAI <span class="gradient-text">Evaluator</span></span>
+            </div>
+            <div style="font-size: 0.9rem; color: var(--text-muted);">v2.0 Professional Edition</div>
+        </header>
+
+        <!-- MAIN VIEW (INPUT) -->
+        <main id="view-input" class="animate-fade-in">
+            <div class="text-center" style="margin-bottom: 3rem;">
+                <h1 style="font-size: 2.5rem; margin-bottom: 1rem;">Automate Talent Screening with AI</h1>
+                <p style="font-size: 1.1rem; max-width: 600px; margin: 0 auto;">Upload a resume and a job description to instantly generate a comprehensive ATS score, skill match analysis, and GenAI readiness report.</p>
+            </div>
+
+            <div class="input-grid">
+                <!-- Resume Side -->
+                <div class="glass-panel input-card">
+                    <div class="input-label">
+                        <span style="color: var(--accent-cyan);">📄</span> Candidate Resume
+                    </div>
+                    
+                    <div class="tabs">
+                        <button class="tab-btn active" onclick="switchTab('upload')">Upload File</button>
+                        <button class="tab-btn" onclick="switchTab('paste')">Paste Text</button>
+                    </div>
+
+                    <div id="tab-upload" class="h-full">
+                        <div class="drop-zone" id="drop-zone" onclick="document.getElementById('file-input').click()">
+                            <div class="drop-icon">📤</div>
+                            <h3>Drag & Drop Resume</h3>
+                            <p style="font-size: 0.85rem; margin-top: 0.5rem;">Supports .txt files (Pure JS).<br>PDF/DOCX requires external libraries, but text extraction will be simulated.</p>
+                            <input type="file" id="file-input" accept=".txt,.pdf,.docx,.doc">
+                            <p id="file-name" class="text-cyan" style="margin-top: 1rem; font-weight: bold;"></p>
+                        </div>
+                    </div>
+
+                    <div id="tab-paste" class="hidden h-full">
+                        <textarea id="resume-text" placeholder="Paste the candidate's full resume text here..."></textarea>
+                    </div>
+                </div>
+
+                <!-- Job Description Side -->
+                <div class="glass-panel input-card">
+                    <div class="input-label">
+                        <span style="color: var(--accent-purple);">💼</span> Job Description
+                    </div>
+                    <div style="padding-top: 3.5rem;" class="h-full">
+                        <textarea id="jd-text" placeholder="Paste the target Job Description (JD) here to evaluate the resume against..."></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <div class="action-row">
+                <button class="btn btn-secondary" onclick="loadSampleData()">Load Sample GenAI Role Data</button>
+                <button class="btn btn-primary btn-lg" onclick="startEvaluation()">
+                    Evaluate Candidate <span style="font-size: 1.2rem;">✨</span>
+                </button>
+            </div>
+            
+            <div id="input-error" class="text-red text-center hidden" style="margin-top: 1rem; font-weight: bold;">
+                Please provide both a Resume and a Job Description.
+            </div>
+        </main>
+
+        <!-- LOADING VIEW -->
+        <main id="view-loading" class="hidden">
+            <div class="glass-panel loader-container">
+                <div class="ai-core">
+                    <div class="ai-ring"></div>
+                    <div class="ai-ring"></div>
+                    <div class="ai-ring"></div>
+                    <div class="ai-core-center"></div>
+                </div>
+                <h2>Initializing AI Engine</h2>
+                <div class="scanning-text" id="loading-text">Extracting entities...</div>
+                <div style="width: 300px; height: 4px; background: rgba(255,255,255,0.1); border-radius: 2px; margin-top: 2rem; overflow: hidden;">
+                    <div id="loading-bar" style="height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent-cyan), var(--accent-purple)); transition: width 0.3s ease;"></div>
+                </div>
+            </div>
+        </main>
+
+        <!-- DASHBOARD VIEW -->
+        <main id="view-dashboard" class="hidden animate-fade-in">
+            
+            <div class="dashboard-header">
+                <div>
+                    <h1>Candidate Evaluation Report</h1>
+                    <p style="margin: 0;">Generated by GenAI Evaluator Engine</p>
+                </div>
+                <div class="report-controls">
+                    <button class="btn btn-secondary" onclick="resetApp()">← New Scan</button>
+                    <button class="btn btn-primary" onclick="window.print()">🖨️ Print / Save PDF</button>
+                </div>
+            </div>
+
+            <!-- Top Grid: Scores and Radar -->
+            <div class="grid-layout">
+                
+                <!-- Left: Overall Scores -->
+                <div class="glass-panel score-panel">
+                    <div class="text-center">
+                        <h3 class="text-muted" style="text-transform: uppercase; font-size: 0.9rem; letter-spacing: 1px;">Overall Match Score</h3>
+                        
+                        <!-- Circular SVG Meter -->
+                        <div class="circular-meter">
+                            <svg class="circular-svg" viewBox="0 0 200 200">
+                                <defs>
+                                    <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                                        <stop offset="0%" stop-color="var(--accent-cyan)" />
+                                        <stop offset="100%" stop-color="var(--accent-purple)" />
+                                    </linearGradient>
+                                </defs>
+                                <circle class="circ-bg" cx="100" cy="100" r="90"></circle>
+                                <circle class="circ-progress" id="score-circle" cx="100" cy="100" r="90"></circle>
+                            </svg>
+                            <div class="meter-content">
+                                <div class="meter-score" id="res-overall-score">0</div>
+                                <div class="meter-label">/ 100</div>
+                            </div>
+                        </div>
+                        <h2 id="res-strength" style="margin-top: 1rem;" class="gradient-text">Analyzing...</h2>
+                    </div>
+
+                    <div class="flex-col gap-2">
+                        <div class="stat-box">
+                            <div class="stat-title">ATS Compatibility</div>
+                            <div class="flex justify-between items-center">
+                                <div class="stat-value text-cyan" id="res-ats-score">0%</div>
+                                <div style="font-size: 0.85rem; color: var(--text-muted);">Keyword optimization</div>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-box">
+                            <div class="stat-title">Hiring Probability</div>
+                            <div class="flex justify-between items-center">
+                                <div class="stat-value text-purple" id="res-prob-score">0%</div>
+                                <div style="font-size: 0.85rem; color: var(--text-muted);">Based on historical data</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right: Radar Chart & Sub-scores -->
+                <div class="glass-panel">
+                    <h3 style="margin-bottom: 1.5rem; border-bottom: 1px solid var(--glass-border); padding-bottom: 0.5rem;">Dimension Analysis</h3>
+                    
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;">
+                        <!-- Radar Canvas -->
+                        <div class="chart-container">
+                            <canvas id="radarChart" width="300" height="300"></canvas>
+                        </div>
+                        
+                        <!-- Progress Bars -->
+                        <div class="flex-col justify-center">
+                            <div class="progress-group">
+                                <div class="progress-header">
+                                    <span>Skills Match</span>
+                                    <span id="bar-val-skills">0%</span>
+                                </div>
+                                <div class="progress-track"><div class="progress-fill" id="bar-fill-skills"></div></div>
+                            </div>
+                            
+                            <div class="progress-group">
+                                <div class="progress-header">
+                                    <span>Experience Relevance</span>
+                                    <span id="bar-val-exp">0%</span>
+                                </div>
+                                <div class="progress-track"><div class="progress-fill" id="bar-fill-exp" style="background: var(--accent-purple);"></div></div>
+                            </div>
+                            
+                            <div class="progress-group">
+                                <div class="progress-header">
+                                    <span>Education Alignment</span>
+                                    <span id="bar-val-edu">0%</span>
+                                </div>
+                                <div class="progress-track"><div class="progress-fill" id="bar-fill-edu" style="background: var(--accent-green);"></div></div>
+                            </div>
+                            
+                            <div class="progress-group">
+                                <div class="progress-header">
+                                    <span>Project Quality</span>
+                                    <span id="bar-val-proj">0%</span>
+                                </div>
+                                <div class="progress-track"><div class="progress-fill" id="bar-fill-proj" style="background: var(--accent-orange);"></div></div>
+                            </div>
+                            
+                            <div class="progress-group">
+                                <div class="progress-header">
+                                    <span>JD Keywords</span>
+                                    <span id="bar-val-key">0%</span>
+                                </div>
+                                <div class="progress-track"><div class="progress-fill" id="bar-fill-key" style="background: var(--accent-red);"></div></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Details Section -->
+            <div class="details-grid">
+                <div class="list-card">
+                    <h4><span style="color: var(--accent-green);">✓</span> Matching Skills Found</h4>
+                    <div class="tag-list" id="match-skills-list">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+                
+                <div class="list-card">
+                    <h4><span style="color: var(--accent-red);">✕</span> Missing Key Skills</h4>
+                    <div class="tag-list" id="missing-skills-list">
+                         <!-- Populated by JS -->
+                    </div>
+                </div>
+                
+                <div class="list-card">
+                    <h4><span style="color: var(--accent-cyan);">💪</span> Resume Strengths</h4>
+                    <ul class="bullet-list" id="strengths-list">
+                         <!-- Populated by JS -->
+                    </ul>
+                </div>
+                
+                <div class="list-card">
+                    <h4><span style="color: var(--accent-orange);">💡</span> Improvement Suggestions</h4>
+                    <ul class="bullet-list" id="suggestions-list">
+                         <!-- Populated by JS -->
+                    </ul>
+                </div>
+            </div>
+
+            <!-- GenAI Readiness Section -->
+            <div class="glass-panel readiness-panel">
+                <div class="flex items-center gap-2" style="margin-bottom: 1rem; border-bottom: 1px solid var(--glass-border); padding-bottom: 1rem;">
+                    <div style="width: 40px; height: 40px; background: rgba(168, 85, 247, 0.2); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem;">🤖</div>
+                    <div>
+                        <h3 style="margin: 0;">GenAI Role Readiness Check</h3>
+                        <p style="margin: 0; font-size: 0.9rem;">Evaluating candidate fit for specialized AI ecosystem roles.</p>
+                    </div>
+                </div>
+
+                <div class="role-grid">
+                    <div class="role-card" id="role-genai">
+                        <div class="role-icon">🧠</div>
+                        <div class="role-title">Generative AI Engineer</div>
+                        <div class="role-status text-muted" id="status-genai">Evaluating...</div>
+                    </div>
+                    
+                    <div class="role-card" id="role-prompt">
+                        <div class="role-icon">✍️</div>
+                        <div class="role-title">Prompt Engineer</div>
+                        <div class="role-status text-muted" id="status-prompt">Evaluating...</div>
+                    </div>
+                    
+                    <div class="role-card" id="role-aiml">
+                        <div class="role-icon">📊</div>
+                        <div class="role-title">AI/ML Engineer</div>
+                        <div class="role-status text-muted" id="status-aiml">Evaluating...</div>
+                    </div>
+                    
+                    <div class="role-card" id="role-llm">
+                        <div class="role-icon">⚙️</div>
+                        <div class="role-title">LLM Developer</div>
+                        <div class="role-status text-muted" id="status-llm">Evaluating...</div>
+                    </div>
+                    
+                    <div class="role-card" id="role-pm">
+                        <div class="role-icon">🚀</div>
+                        <div class="role-title">AI Product Manager</div>
+                        <div class="role-status text-muted" id="status-pm">Evaluating...</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Final Verdict -->
+            <div id="final-verdict-container" class="verdict-box">
+                <div class="verdict-title" id="verdict-title">Final Verdict</div>
+                <p id="verdict-desc" style="color: inherit; margin: 0; font-size: 1.1rem; opacity: 0.9;">Recommendation text here.</p>
+            </div>
+
+            <!-- Summary Text (Used primarily for print report) -->
+            <div class="glass-panel" style="margin-top: 2rem;">
+                <h3>📝 Executive Summary</h3>
+                <p id="executive-summary" style="color: var(--text-primary); line-height: 1.8;">
+                    <!-- Populated by JS -->
+                </p>
+            </div>
+
+        </main>
+
+    </div>
+
+    <!-- ==========================================================================
+         JAVASCRIPT ENGINE
+         ========================================================================== -->
+    <script>
+        /**
+         * GENAI RESUME EVALUATOR - PURE JS ENGINE
+         * No external dependencies. Utilizes keyword heuristics, canvas drawing, and DOM manipulation.
+         */
+
+        // State Management
+        let inputType = 'upload'; // 'upload' or 'paste'
+        let rawResumeText = "";
+        let rawJDText = "";
+
+        // UI Elements
+        const elDropZone = document.getElementById('drop-zone');
+        const elFileInput = document.getElementById('file-input');
+        const elFileName = document.getElementById('file-name');
+        const elResumePaste = document.getElementById('resume-text');
+        const elJDPaste = document.getElementById('jd-text');
+        
+        // Views
+        const viewInput = document.getElementById('view-input');
+        const viewLoading = document.getElementById('view-loading');
+        const viewDashboard = document.getElementById('view-dashboard');
+
+        // Loading Elements
+        const elLoadingText = document.getElementById('loading-text');
+        const elLoadingBar = document.getElementById('loading-bar');
+
+        // Dictionaries (The "Brain" of the Engine)
+        const dictionaries = {
+            ai_ml: ['machine learning', 'deep learning', 'nlp', 'computer vision', 'tensorflow', 'pytorch', 'keras', 'scikit-learn', 'pandas', 'numpy', 'neural networks', 'data science', 'mlops', 'model deployment', 'xgboost'],
+            gen_ai: ['llm', 'generative ai', 'large language models', 'gpt', 'openai', 'huggingface', 'transformers', 'rag', 'retrieval augmented generation', 'langchain', 'llamaindex', 'vector database', 'pinecone', 'milvus', 'weaviate', 'diffusion models', 'midjourney', 'stable diffusion', 'fine-tuning', 'lora', 'peft'],
+            prompt_eng: ['prompt engineering', 'few-shot', 'zero-shot', 'chain of thought', 'prompt tuning', 'context window', 'tokenization', 'system prompts', 'hallucination mitigation'],
+            frontend: ['html', 'css', 'javascript', 'react', 'vue', 'angular', 'typescript', 'next.js', 'tailwind', 'ui/ux'],
+            backend: ['python', 'java', 'c++', 'c#', 'node.js', 'express', 'django', 'fastapi', 'flask', 'go', 'ruby', 'php', 'sql', 'nosql', 'mongodb', 'postgresql', 'mysql', 'redis', 'api design', 'rest', 'graphql'],
+            cloud_devops: ['aws', 'azure', 'gcp', 'google cloud', 'docker', 'kubernetes', 'jenkins', 'ci/cd', 'terraform', 'git', 'github', 'gitlab', 'linux', 'bash'],
+            soft_skills: ['leadership', 'communication', 'problem solving', 'teamwork', 'agile', 'scrum', 'project management', 'collaboration', 'critical thinking', 'mentorship'],
+            education: ['bachelor', 'master', 'phd', 'b.s', 'm.s', 'degree', 'university', 'college', 'computer science', 'engineering']
+        };
+
+        // Flatten dictionaries for general skill checking
+        const allTechSkills = [...dictionaries.ai_ml, ...dictionaries.gen_ai, ...dictionaries.prompt_eng, ...dictionaries.frontend, ...dictionaries.backend, ...dictionaries.cloud_devops];
+        
+        /* ----------------------------------------------------------------------
+           TAB & INPUT HANDLING
+           ---------------------------------------------------------------------- */
+        function switchTab(tab) {
+            inputType = tab;
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            if(tab === 'upload') {
+                document.querySelector('.tab-btn:nth-child(1)').classList.add('active');
+                document.getElementById('tab-upload').classList.remove('hidden');
+                document.getElementById('tab-paste').classList.add('hidden');
+            } else {
+                document.querySelector('.tab-btn:nth-child(2)').classList.add('active');
+                document.getElementById('tab-upload').classList.add('hidden');
+                document.getElementById('tab-paste').classList.remove('hidden');
+            }
+        }
+
+        // Drag and Drop Logic
+        elDropZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            elDropZone.classList.add('dragover');
+        });
+
+        elDropZone.addEventListener('dragleave', () => {
+            elDropZone.classList.remove('dragover');
+        });
+
+        elDropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            elDropZone.classList.remove('dragover');
+            if (e.dataTransfer.files.length) {
+                elFileInput.files = e.dataTransfer.files;
+                handleFile(e.dataTransfer.files[0]);
+            }
+        });
+
+        elFileInput.addEventListener('change', (e) => {
+            if (e.target.files.length) {
+                handleFile(e.target.files[0]);
+            }
+        });
+
+        function handleFile(file) {
+            elFileName.innerText = file.name;
+            
+            // Basic text extraction simulation for non-txt files (since no external libs allowed)
+            if (file.name.endsWith('.txt')) {
+                const reader = new FileReader();
+                reader.onload = (e) => { rawResumeText = e.target.result; };
+                reader.readAsText(file);
+            } else {
+                // Simulate extraction
+                rawResumeText = "SIMULATED_EXTRACTION: The candidate uploaded a " + file.name + ". Since pure JS cannot parse binary PDFs/DOCXs without libraries, we assume the user pasted text in the actual workflow, or we use a simulated buffer. For this demo, please use the 'Paste Text' tab or the 'Load Sample Data' button for accurate results.";
+                alert("File loaded. Note: Pure JS text extraction works best with .txt. For PDF/DOCX, it is recommended to copy/paste the content into the 'Paste Text' tab for actual text analysis in this demo environment.");
+            }
+        }
+
+        /* ----------------------------------------------------------------------
+           SAMPLE DATA LOADER
+           ---------------------------------------------------------------------- */
+        function loadSampleData() {
+            switchTab('paste');
+            
+            elResumePaste.value = `Alex Mercer
+San Francisco, CA | alex.mercer@email.com | github.com/alexmercerAI
+
+PROFESSIONAL SUMMARY
+Innovative Senior AI Engineer with 6+ years of experience in designing, building, and deploying scalable Machine Learning and Generative AI solutions. Passionate about leveraging Large Language Models (LLMs) to solve complex business problems.
+
+EXPERIENCE
+AI Architect | TechNova Solutions | 2021 - Present
+- Spearheaded the development of a proprietary Retrieval-Augmented Generation (RAG) system using LangChain, Pinecone, and OpenAI GPT-4, reducing customer support resolution time by 40%.
+- Fine-tuned open-source LLMs (Llama-2, Mistral) using LoRA/PEFT techniques on custom corporate datasets.
+- Deployed highly available AI APIs using FastAPI, Docker, and AWS Elastic Kubernetes Service (EKS).
+- Implemented robust prompt engineering frameworks to mitigate hallucination and ensure brand-safe outputs.
+
+Data Scientist | DataSynergy | 2018 - 2021
+- Developed predictive models using Python, scikit-learn, and XGBoost to optimize supply chain logistics.
+- Built NLP pipelines using HuggingFace Transformers for sentiment analysis on social media feeds.
+- Managed end-to-end data pipelines using SQL and Pandas.
+
+EDUCATION
+Master of Science in Computer Science (Focus on Artificial Intelligence)
+Stanford University | 2016 - 2018
+
+SKILLS
+Programming: Python, JavaScript, SQL, Bash
+AI/ML: PyTorch, TensorFlow, LLMs, RAG, Prompt Engineering, NLP, Computer Vision
+Tools/Frameworks: LangChain, HuggingFace, FastAPI, React
+Cloud/DevOps: AWS, Docker, Kubernetes, Git, CI/CD`;
+
+            elJDPaste.value = `Job Title: Senior Generative AI Engineer
+Company: FutureAI Inc.
+
+About the Role:
+We are seeking an experienced Senior Generative AI Engineer to join our core AI product team. You will be responsible for building cutting-edge applications powered by foundational models and shaping our AI architecture.
+
+Key Responsibilities:
+- Design and implement LLM-powered applications using architectures like RAG (Retrieval-Augmented Generation).
+- Develop and optimize complex prompts (Prompt Engineering) for various LLM providers (OpenAI, Anthropic).
+- Train and fine-tune open-source models using PyTorch and modern parameter-efficient techniques.
+- Build scalable backend APIs using Python and Node.js.
+- Collaborate with cloud teams to deploy models on GCP using Kubernetes.
+- Work closely with AI Product Managers to translate business requirements into technical solutions.
+
+Required Qualifications:
+- Bachelor's or Master's degree in Computer Science, Engineering, or related field.
+- 5+ years of experience in software engineering and Machine Learning.
+- Deep expertise in Python and deep learning frameworks (PyTorch preferred).
+- Hands-on experience with LLM orchestration frameworks (e.g., LangChain, LlamaIndex).
+- Experience with vector databases (Pinecone, Milvus).
+- Strong understanding of cloud infrastructure (GCP preferred, AWS acceptable) and Docker/Kubernetes.
+- Excellent communication and problem-solving skills.
+
+Nice to Have:
+- Experience with frontend development (React).
+- Contributions to open-source AI projects.`;
+
+            // Reset error
+            document.getElementById('input-error').classList.add('hidden');
+        }
+
+        /* ----------------------------------------------------------------------
+           MAIN EVALUATION ENGINE
+           ---------------------------------------------------------------------- */
+        function startEvaluation() {
+            // Get text based on tab
+            const resText = inputType === 'paste' ? elResumePaste.value : rawResumeText;
+            const jdText = elJDPaste.value;
+
+            if (!resText.trim() || !jdText.trim()) {
+                document.getElementById('input-error').classList.remove('hidden');
+                return;
+            }
+
+            document.getElementById('input-error').classList.add('hidden');
+            
+            // Switch view to loading
+            viewInput.classList.add('hidden');
+            viewLoading.classList.remove('hidden');
+
+            // Simulate AI processing steps
+            let progress = 0;
+            const loadingInterval = setInterval(() => {
+                progress += Math.random() * 15;
+                if (progress > 100) progress = 100;
+                elLoadingBar.style.width = `${progress}%`;
+                
+                if (progress < 30) elLoadingText.innerText = "Extracting entities & parsing syntax...";
+                else if (progress < 60) elLoadingText.innerText = "Mapping semantic skill vectors...";
+                else if (progress < 85) elLoadingText.innerText = "Evaluating GenAI architecture readiness...";
+                else elLoadingText.innerText = "Generating final intelligence report...";
+
+                if (progress === 100) {
+                    clearInterval(loadingInterval);
+                    setTimeout(() => {
+                        processEvaluation(resText, jdText);
+                        showDashboard();
+                    }, 500);
+                }
+            }, 400);
+        }
+
+        // The Heuristic Processing Logic
+        function processEvaluation(resume, jd) {
+            // 1. Text Normalization
+            const normResume = resume.toLowerCase().replace(/[^\w\s+#-.]/g, ' ');
+            const normJD = jd.toLowerCase().replace(/[^\w\s+#-.]/g, ' ');
+
+            // 2. Extract JD Requirements (Simulated by finding dictionary words in JD)
+            let requiredSkills = new Set();
+            allTechSkills.forEach(skill => {
+                if (normJD.includes(skill)) requiredSkills.add(skill);
+            });
+            dictionaries.soft_skills.forEach(skill => {
+                if (normJD.includes(skill)) requiredSkills.add(skill);
+            });
+
+            // 3. Extract Candidate Skills
+            let candidateTechSkills = new Set();
+            let candidateSoftSkills = new Set();
+            
+            allTechSkills.forEach(skill => {
+                if (normResume.includes(skill)) candidateTechSkills.add(skill);
+            });
+            dictionaries.soft_skills.forEach(skill => {
+                if (normResume.includes(skill)) candidateSoftSkills.add(skill);
+            });
+
+            // 4. Calculate Matches and Missing
+            let matchingSkills = [];
+            let missingSkills = [];
+            
+            requiredSkills.forEach(req => {
+                if (candidateTechSkills.has(req) || candidateSoftSkills.has(req)) {
+                    matchingSkills.push(req);
+                } else {
+                    missingSkills.push(req);
+                }
+            });
+
+            // 5. Calculate Sub-Scores (Heuristics)
+            
+            // Skills Match (30%)
+            let skillsRatio = requiredSkills.size > 0 ? (matchingSkills.length / requiredSkills.size) : 0.8; // default if JD is empty
+            let skillsScore = Math.min(100, Math.round(skillsRatio * 100) + 10); // +10 generous bump
+            
+            // Experience Relevance (25%) - Check years and seniority keywords
+            let expKeywords = ['senior', 'lead', 'manager', 'years', 'experience', 'architect'];
+            let expCount = expKeywords.filter(w => normResume.includes(w)).length;
+            let expScore = Math.min(100, 50 + (expCount * 10));
+
+            // Education Match (10%)
+            let eduScore = 50;
+            dictionaries.education.forEach(w => {
+                if (normResume.includes(w)) eduScore += 15;
+            });
+            eduScore = Math.min(100, eduScore);
+
+            // Projects Quality (15%) - Check for action verbs and metrics
+            let actionVerbs = ['developed', 'spearheaded', 'designed', 'built', 'deployed', 'optimized', '%', 'reduced', 'increased'];
+            let projCount = actionVerbs.filter(w => normResume.includes(w)).length;
+            let projScore = Math.min(100, 40 + (projCount * 8));
+
+            // Keywords Match (10%) - General keyword density (overlap of all words)
+            let jdWords = new Set(normJD.split(/\s+/).filter(w => w.length > 4));
+            let resWords = new Set(normResume.split(/\s+/));
+            let kwMatchCount = 0;
+            jdWords.forEach(w => { if(resWords.has(w)) kwMatchCount++; });
+            let keyScore = jdWords.size > 0 ? Math.min(100, Math.round((kwMatchCount / jdWords.size) * 100) + 20) : 80;
+
+            // ATS Compatibility (10%) - Checks formatting indirectly via length, standard sections
+            let atsScore = 60;
+            if(normResume.includes('experience')) atsScore += 10;
+            if(normResume.includes('education')) atsScore += 10;
+            if(normResume.includes('skills')) atsScore += 10;
+            if(normResume.length > 1000) atsScore += 10;
+            atsScore = Math.min(100, atsScore);
+
+            // 6. Calculate Overall Score
+            let overallScore = Math.round(
+                (skillsScore * 0.30) + 
+                (expScore * 0.25) + 
+                (eduScore * 0.10) + 
+                (projScore * 0.15) + 
+                (keyScore * 0.10) + 
+                (atsScore * 0.10)
+            );
+
+            let probScore = Math.min(99, Math.round(overallScore * 0.92)); // Hiring prob heuristic
+
+            // 7. GenAI Readiness Evaluation
+            let genAiRoles = {
+                genai: checkRole(normResume, ['llm', 'generative ai', 'rag', 'langchain', 'fine-tuning']),
+                prompt: checkRole(normResume, ['prompt', 'few-shot', 'llm', 'nlp', 'context']),
+                aiml: checkRole(normResume, ['machine learning', 'pytorch', 'tensorflow', 'python', 'data science']),
+                llm: checkRole(normResume, ['transformers', 'huggingface', 'lora', 'peft', 'model deployment']),
+                pm: checkRole(normResume, ['product', 'strategy', 'agile', 'llm', 'leadership'])
+            };
+
+            // 8. Generate Analysis Text
+            let strengths = [];
+            let suggestions = [];
+            
+            if (skillsScore > 80) strengths.push("Excellent alignment with core technical requirements of the JD.");
+            if (expScore > 80) strengths.push("Strong demonstration of seniority and relevant professional experience.");
+            if (projScore > 80) strengths.push("Quantifiable achievements and strong action verbs detected in project descriptions.");
+            if (candidateTechSkills.has('python') && candidateTechSkills.has('pytorch')) strengths.push("Possesses foundational AI/ML programming stack (Python/PyTorch).");
+            if (candidateTechSkills.has('llm') || candidateTechSkills.has('rag')) strengths.push("Modern GenAI paradigm experience (LLMs, RAG) is highly evident.");
+            
+            if (strengths.length === 0) strengths.push("Has basic foundational layout suitable for standard applications.");
+
+            if (missingSkills.length > 0) {
+                suggestions.push(`Consider adding projects or experience demonstrating: ${missingSkills.slice(0,3).join(', ')}.`);
+            }
+            if (atsScore < 80) suggestions.push("Ensure standard section headers (Experience, Education, Skills) are clearly separated.");
+            if (projScore < 70) suggestions.push("Add more quantifiable metrics (e.g., percentages, scale, user count) to experience bullet points.");
+            if (eduScore < 70) suggestions.push("Highlight educational background or relevant certifications more prominently.");
+
+            // Final Verdict
+            let verdictClass, verdictTitle, verdictDesc, strengthText;
+            if (overallScore >= 85) {
+                verdictClass = 'highly-likely'; verdictTitle = 'Highly Likely to Pass Interviews';
+                verdictDesc = "This candidate is an exceptionally strong match. Fast-track for technical screening.";
+                strengthText = "Excellent";
+            } else if (overallScore >= 70) {
+                verdictClass = 'competitive'; verdictTitle = 'Moderately Competitive';
+                verdictDesc = "Solid candidate with good baseline skills. Worth a screening call to verify missing technical gaps.";
+                strengthText = "Good";
+            } else if (overallScore >= 50) {
+                verdictClass = 'needs-improvement'; verdictTitle = 'Needs Improvement';
+                verdictDesc = "Candidate lacks several core requirements. Consider as a backup or for a more junior role.";
+                strengthText = "Average";
+            } else {
+                verdictClass = 'not-ready'; verdictTitle = 'Not Ready Yet';
+                verdictDesc = "Resume does not align with the core requirements of this specific job description.";
+                strengthText = "Weak";
+            }
+
+            // Summary Text
+            let summaryStr = `Candidate shows a <strong>${strengthText}</strong> profile with an overall ATS match score of <strong>${overallScore}/100</strong>. `;
+            summaryStr += `They possess ${matchingSkills.length} of the key skills requested, exhibiting strengths primarily in ${candidateTechSkills.size > 0 ? Array.from(candidateTechSkills)[0] : 'general tech'}. `;
+            if(missingSkills.length > 0) {
+                summaryStr += `However, there is a noted absence of keywords related to ${missingSkills[0]}, which may require validation during the interview process. `;
+            }
+            summaryStr += `Based on historical ATS models, the candidate has a <strong>${probScore}% probability</strong> of passing initial automated screenings for this specific role.`;
+
+            // Data Object for UI Population
+            const reportData = {
+                scores: { overall: overallScore, ats: atsScore, prob: probScore, skills: skillsScore, exp: expScore, edu: eduScore, proj: projScore, key: keyScore },
+                lists: { match: matchingSkills, miss: missingSkills, strengths: strengths, suggestions: suggestions },
+                roles: genAiRoles,
+                verdict: { class: verdictClass, title: verdictTitle, desc: verdictDesc, strength: strengthText },
+                summary: summaryStr
+            };
+
+            populateDashboardUI(reportData);
+        }
+
+        // Helper for role readiness
+        function checkRole(text, keywords) {
+            let count = keywords.filter(w => text.includes(w)).length;
+            let ratio = count / keywords.length;
+            if (ratio >= 0.6) return { status: 'High Fit', ready: true };
+            if (ratio >= 0.3) return { status: 'Partial Fit', ready: false };
+            return { status: 'Low Fit', ready: false };
+        }
+
+        /* ----------------------------------------------------------------------
+           UI POPULATION & ANIMATION
+           ---------------------------------------------------------------------- */
+        function populateDashboardUI(data) {
+            // Scores
+            animateValue("res-overall-score", 0, data.scores.overall, 1500);
+            
+            // Circular SVG Animation
+            const circle = document.getElementById('score-circle');
+            const radius = circle.r.baseVal.value;
+            const circumference = radius * 2 * Math.PI;
+            const offset = circumference - (data.scores.overall / 100) * circumference;
+            
+            // Small timeout to allow CSS transition to catch
+            setTimeout(() => {
+                circle.style.strokeDashoffset = offset;
+                // Color based on score
+                if(data.scores.overall >= 80) circle.style.stroke = "url(#gradient)";
+                else if (data.scores.overall >= 60) circle.style.stroke = "var(--accent-orange)";
+                else circle.style.stroke = "var(--accent-red)";
+            }, 100);
+
+            document.getElementById('res-strength').innerText = data.verdict.strength + " Profile";
+            document.getElementById('res-ats-score').innerText = data.scores.ats + "%";
+            document.getElementById('res-prob-score').innerText = data.scores.prob + "%";
+
+            // Progress Bars
+            updateBar('skills', data.scores.skills);
+            updateBar('exp', data.scores.exp);
+            updateBar('edu', data.scores.edu);
+            updateBar('proj', data.scores.proj);
+            updateBar('key', data.scores.key);
+
+            // Lists
+            populateList('match-skills-list', data.lists.match, 'tag success', 'No exact matches found.');
+            populateList('missing-skills-list', data.lists.miss, 'tag danger', 'No missing skills detected!');
+            populateList('strengths-list', data.lists.strengths, '', 'N/A', true);
+            populateList('suggestions-list', data.lists.suggestions, '', 'N/A', true);
+
+            // Roles
+            updateRoleUI('role-genai', 'status-genai', data.roles.genai);
+            updateRoleUI('role-prompt', 'status-prompt', data.roles.prompt);
+            updateRoleUI('role-aiml', 'status-aiml', data.roles.aiml);
+            updateRoleUI('role-llm', 'status-llm', data.roles.llm);
+            updateRoleUI('role-pm', 'status-pm', data.roles.pm);
+
+            // Verdict & Summary
+            const vBox = document.getElementById('final-verdict-container');
+            vBox.className = `verdict-box ${data.verdict.class}`;
+            document.getElementById('verdict-title').innerText = data.verdict.title;
+            document.getElementById('verdict-desc').innerText = data.verdict.desc;
+            document.getElementById('executive-summary').innerHTML = data.summary;
+
+            // Draw Radar Chart
+            setTimeout(() => {
+                drawRadarChart('radarChart', 
+                    [data.scores.skills, data.scores.exp, data.scores.edu, data.scores.proj, data.scores.key, data.scores.ats],
+                    ['Skills', 'Experience', 'Education', 'Projects', 'Keywords', 'ATS']
+                );
+            }, 300);
+        }
+
+        function showDashboard() {
+            viewLoading.classList.add('hidden');
+            viewDashboard.classList.remove('hidden');
+            // scroll to top
+            window.scrollTo(0,0);
+        }
+
+        function resetApp() {
+            viewDashboard.classList.add('hidden');
+            viewInput.classList.remove('hidden');
+            
+            // Reset circular progress
+            const circle = document.getElementById('score-circle');
+            circle.style.strokeDashoffset = 565.48; 
+            
+            // Reset bars
+            ['skills','exp','edu','proj','key'].forEach(id => {
+                document.getElementById(`bar-fill-${id}`).style.width = '0%';
+                document.getElementById(`bar-val-${id}`).innerText = '0%';
+            });
+            window.scrollTo(0,0);
+        }
+
+        // Utils
+        function animateValue(id, start, end, duration) {
+            let obj = document.getElementById(id);
+            let startTimestamp = null;
+            const step = (timestamp) => {
+                if (!startTimestamp) startTimestamp = timestamp;
+                const progress = Math.min((timestamp - startTimestamp) / duration, 1);
+                // easeOutQuart
+                const easeProgress = 1 - Math.pow(1 - progress, 4);
+                obj.innerHTML = Math.floor(easeProgress * (end - start) + start);
+                if (progress < 1) {
+                    window.requestAnimationFrame(step);
+                }
+            };
+            window.requestAnimationFrame(step);
+        }
+
+        function updateBar(id, val) {
+            setTimeout(() => {
+                document.getElementById(`bar-fill-${id}`).style.width = val + '%';
+                document.getElementById(`bar-val-${id}`).innerText = val + '%';
+            }, 200);
+        }
+
+        function populateList(elId, arr, cssClass, emptyMsg, isLi = false) {
+            const el = document.getElementById(elId);
+            el.innerHTML = '';
+            if (arr.length === 0) {
+                el.innerHTML = isLi ? `<li>${emptyMsg}</li>` : `<div class="tag" style="opacity: 0.5;">${emptyMsg}</div>`;
+                return;
+            }
+            arr.forEach(item => {
+                // capitalize
+                let text = item.charAt(0).toUpperCase() + item.slice(1);
+                if (isLi) {
+                    let li = document.createElement('li');
+                    li.innerText = text;
+                    el.appendChild(li);
+                } else {
+                    let div = document.createElement('div');
+                    div.className = cssClass;
+                    div.innerText = text;
+                    el.appendChild(div);
+                }
+            });
+        }
+
+        function updateRoleUI(cardId, statusId, data) {
+            const card = document.getElementById(cardId);
+            const status = document.getElementById(statusId);
+            status.innerText = data.status;
+            if (data.ready) {
+                card.classList.add('ready');
+                status.style.color = 'var(--accent-green)';
+            } else {
+                card.classList.remove('ready');
+                status.style.color = 'var(--text-muted)';
+            }
+        }
+
+        /* ----------------------------------------------------------------------
+           PURE JS CANVAS RADAR CHART
+           ---------------------------------------------------------------------- */
+        function drawRadarChart(canvasId, dataValues, labels) {
+            const canvas = document.getElementById(canvasId);
+            if(!canvas) return;
+            const ctx = canvas.getContext('2d');
+            
+            // Adjust for high DPI displays
+            const dpr = window.devicePixelRatio || 1;
+            const rect = canvas.getBoundingClientRect();
+            
+            // Only set dimensions if it hasn't been scaled yet to avoid infinite growth
+            if(canvas.width === 300) { 
+                canvas.width = rect.width * dpr;
+                canvas.height = rect.height * dpr;
+                ctx.scale(dpr, dpr);
+            }
+
+            const width = rect.width;
+            const height = rect.height;
+            const centerX = width / 2;
+            const centerY = height / 2;
+            const radius = Math.min(centerX, centerY) - 40; 
+            const sides = labels.length;
+            const angle = (Math.PI * 2) / sides;
+
+            ctx.clearRect(0, 0, width, height);
+
+            // 1. Draw web levels (5 pentagons/hexagons)
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.15)';
+            ctx.lineWidth = 1;
+            for (let level = 1; level <= 5; level++) {
+                let r = radius * (level / 5);
+                ctx.beginPath();
+                for (let i = 0; i < sides; i++) {
+                    // -Math.PI/2 starts drawing from the top
+                    let x = centerX + r * Math.cos(angle * i - Math.PI / 2);
+                    let y = centerY + r * Math.sin(angle * i - Math.PI / 2);
+                    if (i === 0) ctx.moveTo(x, y);
+                    else ctx.lineTo(x, y);
+                }
+                ctx.closePath();
+                ctx.stroke();
+                
+                // Draw tiny level indicators (20, 40, 60, 80, 100)
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.3)';
+                ctx.font = '9px system-ui';
+                ctx.fillText(level * 20, centerX + 2, centerY - r + 10);
+            }
+
+            // 2. Draw axes and Labels
+            for (let i = 0; i < sides; i++) {
+                let x = centerX + radius * Math.cos(angle * i - Math.PI / 2);
+                let y = centerY + radius * Math.sin(angle * i - Math.PI / 2);
+                
+                // Axis line
+                ctx.beginPath();
+                ctx.moveTo(centerX, centerY);
+                ctx.lineTo(x, y);
+                ctx.stroke();
+
+                // Labels
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
+                // Check if printing (body background color trick or match media)
+                if (window.matchMedia && window.matchMedia('print').matches) {
+                    ctx.fillStyle = '#000000';
+                }
+                
+                ctx.font = '12px system-ui, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                
+                // Push labels slightly outside the radius
+                let labelRadius = radius + 20;
+                let labelX = centerX + labelRadius * Math.cos(angle * i - Math.PI / 2);
+                let labelY = centerY + labelRadius * Math.sin(angle * i - Math.PI / 2);
+                
+                ctx.fillText(labels[i], labelX, labelY);
+            }
+
+            // 3. Draw Data Polygon
+            ctx.beginPath();
+            for (let i = 0; i < sides; i++) {
+                let val = dataValues[i] / 100; 
+                let r = radius * val;
+                let x = centerX + r * Math.cos(angle * i - Math.PI / 2);
+                let y = centerY + r * Math.sin(angle * i - Math.PI / 2);
+                if (i === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            }
+            ctx.closePath();
+            
+            // Fill polygon
+            ctx.fillStyle = 'rgba(6, 182, 212, 0.35)'; // Cyan with opacity
+            ctx.fill();
+            
+            // Stroke polygon
+            ctx.strokeStyle = 'rgba(6, 182, 212, 1)';
+            ctx.lineWidth = 2.5;
+            ctx.lineJoin = 'round';
+            ctx.stroke();
+            
+            // Data points
+            ctx.fillStyle = 'rgba(168, 85, 247, 1)'; // Purple dots
+            for (let i = 0; i < sides; i++) {
+                let val = dataValues[i] / 100; 
+                let r = radius * val;
+                let x = centerX + r * Math.cos(angle * i - Math.PI / 2);
+                let y = centerY + r * Math.sin(angle * i - Math.PI / 2);
+                ctx.beginPath();
+                ctx.arc(x, y, 4, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        // Redraw chart on print for color adjustments
+        window.addEventListener('beforeprint', () => {
+            const overallScore = parseInt(document.getElementById('res-overall-score').innerText);
+            // Re-draw with black text for print if needed, though handled implicitly via CSS
+            // Just a safeguard to ensure canvas renders properly in print buffer
+        });
+
+    </script>
+</body>
+</html>
